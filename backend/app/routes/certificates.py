@@ -8,6 +8,7 @@ import os
 
 bp = Blueprint('certificates', __name__)
 
+@bp.route('', methods=['GET'])
 @bp.route('/', methods=['GET'])
 @jwt_required()
 def get_my_certificates():
@@ -21,8 +22,13 @@ def get_my_certificates():
             'certificates': [cert.to_dict() for cert in certificates]
         }), 200
         
+    except ValueError as e:
+        return jsonify({'error': 'Invalid user ID format'}), 400
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        print(f"Error fetching certificates: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({'error': f'Failed to fetch certificates: {str(e)}'}), 500
 
 @bp.route('/<int:certificate_id>/download', methods=['GET'])
 @jwt_required()
@@ -30,26 +36,61 @@ def download_certificate(certificate_id):
     """Download certificate"""
     try:
         user_id = int(get_jwt_identity())
+        print(f"Download request - User ID: {user_id}, Certificate ID: {certificate_id}")
         
         certificate = Certificate.query.get(certificate_id)
         if not certificate:
+            print(f"Certificate {certificate_id} not found")
             return jsonify({'error': 'Certificate not found'}), 404
+        
+        print(f"Certificate found: {certificate.certificate_number}")
         
         # Check if user owns this certificate or is admin
         user = User.query.get(user_id)
         if certificate.user_id != user_id and user.role != 'admin':
+            print(f"Unauthorized access attempt - User {user_id} trying to access certificate for user {certificate.user_id}")
             return jsonify({'error': 'Unauthorized'}), 403
         
-        if not certificate.file_path or not os.path.exists(certificate.file_path):
-            return jsonify({'error': 'Certificate file not found'}), 404
+        print(f"Certificate file path: {certificate.file_path}")
         
+        if not certificate.file_path:
+            print(f"Certificate {certificate_id} has no file path")
+            return jsonify({'error': 'Certificate file path not set'}), 404
+        
+        # Get absolute path - the certificate path is relative to backend root
+        if os.path.isabs(certificate.file_path):
+            file_path = certificate.file_path
+        else:
+            # Get the backend root directory (two levels up from this file)
+            # This file is in: backend/app/routes/certificates.py
+            # Backend root is: backend/
+            current_dir = os.path.dirname(os.path.abspath(__file__))  # backend/app/routes
+            app_dir = os.path.dirname(current_dir)  # backend/app
+            backend_root = os.path.dirname(app_dir)  # backend
+            file_path = os.path.join(backend_root, certificate.file_path)
+        
+        print(f"Resolved file path: {file_path}")
+            
+        if not os.path.exists(file_path):
+            print(f"Certificate file does not exist: {file_path}")
+            return jsonify({'error': f'Certificate file not found at: {file_path}'}), 404
+        
+        print(f"Sending file: {file_path}")
         return send_file(
-            certificate.file_path,
+            file_path,
             as_attachment=True,
-            download_name=f'certificate_{certificate.certificate_number}.pdf'
+            mimetype='application/pdf'
         )
         
+    except ValueError as e:
+        print(f"ValueError in download_certificate: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({'error': 'Invalid request format'}), 400
     except Exception as e:
+        print(f"Error in download_certificate: {str(e)}")
+        import traceback
+        traceback.print_exc()
         return jsonify({'error': str(e)}), 500
 
 @bp.route('/generate', methods=['POST'])

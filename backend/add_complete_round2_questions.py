@@ -170,6 +170,39 @@ def add_round2_ai_ml_questions():
                 "option_d": "All layers equally",
                 "correct_option": "c"
             },
+            {
+                "title": "Neural Network Layers",
+                "description": "What is the purpose of a dense (fully connected) layer in a neural network?",
+                "difficulty": "easy",
+                "points": 5,
+                "option_a": "Reduce dimensionality",
+                "option_b": "Connect every neuron to every neuron in the next layer",
+                "option_c": "Apply convolution operations",
+                "option_d": "Normalize data",
+                "correct_option": "b"
+            },
+            {
+                "title": "Loss Functions",
+                "description": "Which loss function is typically used for multi-class classification problems?",
+                "difficulty": "medium",
+                "points": 10,
+                "option_a": "Mean Squared Error",
+                "option_b": "Binary Cross-Entropy",
+                "option_c": "Categorical Cross-Entropy",
+                "option_d": "Hinge Loss",
+                "correct_option": "c"
+            },
+            {
+                "title": "Convolutional Filters",
+                "description": "What do convolutional filters detect in CNNs?",
+                "difficulty": "medium",
+                "points": 10,
+                "option_a": "Only edges and corners",
+                "option_b": "Patterns and features at different levels of abstraction",
+                "option_c": "Only color information",
+                "option_d": "Text characters",
+                "correct_option": "b"
+            },
             
             # Natural Language Processing
             {
@@ -422,11 +455,12 @@ def add_round2_ai_ml_questions():
         print(f"Successfully added {len(round2_questions)} AI/ML questions for Round 2!")
         print(f"{'='*60}")
         print("Categories covered:")
-        print("  - Machine Learning Fundamentals (6 questions)")
-        print("  - Deep Learning (8 questions)")
-        print("  - Natural Language Processing (4 questions)")
-        print("  - Computer Vision (4 questions)")
-        print("  - Advanced AI Concepts (12 questions)")
+        print("  - Machine Learning Fundamentals: 6 questions")
+        print("  - Deep Learning: 11 questions")
+        print("  - Natural Language Processing: 5 questions")
+        print("  - Computer Vision: 5 questions")
+        print("  - Advanced AI Concepts: 10 questions")
+        print(f"  - Total: {len(round2_questions)} MCQ questions")
         print(f"{'='*60}")
 
 if __name__ == "__main__":

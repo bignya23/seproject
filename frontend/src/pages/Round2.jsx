@@ -79,21 +79,33 @@ const Round2 = () => {
   const handleSubmit = async (questionId) => {
     try {
       setSubmitting(true);
-      const code = answers[questionId];
+      const answer = answers[questionId];
 
-      if (!code || !code.trim()) {
-        alert("Please write your code");
+      if (!answer || !answer.trim()) {
+        alert("Please provide an answer");
         setSubmitting(false);
         return;
       }
 
-      await roundsAPI.submitAnswer(2, {
-        question_id: questionId,
-        code: code,
-        language: "python",
-      });
+      // Find the question to check its type
+      const question = questions.find(q => q.id === questionId);
+      
+      if (question.question_type === 'mcq') {
+        // Submit MCQ answer
+        await roundsAPI.submitAnswer(2, {
+          question_id: questionId,
+          selected_option: answer,
+        });
+      } else {
+        // Submit coding answer
+        await roundsAPI.submitAnswer(2, {
+          question_id: questionId,
+          code: answer,
+          language: "python",
+        });
+      }
 
-      alert("Code submitted successfully!");
+      alert("Answer submitted successfully!");
 
       // Add to submitted questions
       setSubmittedQuestions((prev) => new Set([...prev, questionId]));
@@ -155,7 +167,7 @@ const Round2 = () => {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-4xl font-bold mb-8">Round 2: Coding Challenge</h1>
+      <h1 className="text-4xl font-bold mb-8">Round 2: AI/ML Challenge</h1>
 
       {team && (
         <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg mb-6">
@@ -164,7 +176,7 @@ const Round2 = () => {
             <strong>Round 1 Qualified</strong> ✓
           </p>
           <p className="text-sm text-blue-600 mt-1">
-            Problems Completed: {submittedQuestions.size} / {questions.length}
+            Questions Completed: {submittedQuestions.size} / {questions.length}
           </p>
         </div>
       )}
@@ -204,20 +216,57 @@ const Round2 = () => {
                     {question.difficulty.toUpperCase()}
                   </span>
                   <span className="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded text-sm">
-                    CODING CHALLENGE
+                    {question.question_type === 'mcq' ? 'MULTIPLE CHOICE' : 'CODING CHALLENGE'}
                   </span>
                 </div>
 
                 <div className="prose max-w-none mb-6">
                   <h4 className="text-lg font-semibold mb-2">
-                    Problem Description:
+                    {question.question_type === 'mcq' ? 'Question:' : 'Problem Description:'}
                   </h4>
                   <p className="text-gray-700 whitespace-pre-wrap">
                     {question.description}
                   </p>
                 </div>
 
-                {question.sample_input && (
+                {/* MCQ Options */}
+                {question.question_type === 'mcq' && (
+                  <div className="space-y-3 mb-6">
+                    {['a', 'b', 'c', 'd'].map((option) => (
+                      <label
+                        key={option}
+                        className={`flex items-start p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                          answers[question.id] === option
+                            ? 'border-primary-500 bg-primary-50'
+                            : 'border-gray-200 hover:border-primary-300'
+                        } ${isSubmitted ? 'cursor-not-allowed opacity-70' : ''}`}
+                      >
+                        <input
+                          type="radio"
+                          name={`question-${question.id}`}
+                          value={option}
+                          checked={answers[question.id] === option}
+                          onChange={(e) =>
+                            handleAnswerChange(question.id, e.target.value)
+                          }
+                          disabled={isSubmitted}
+                          className="mt-1 mr-3"
+                        />
+                        <div className="flex-1">
+                          <span className="font-semibold text-gray-700">
+                            {option.toUpperCase()}.
+                          </span>{' '}
+                          <span className="text-gray-800">
+                            {question[`option_${option}`]}
+                          </span>
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+                )}
+
+                {/* Coding Question - Sample Input/Output */}
+                {question.question_type === 'coding' && question.sample_input && (
                   <div className="mb-4">
                     <p className="font-semibold mb-2 text-gray-700">
                       Sample Input:
@@ -228,7 +277,7 @@ const Round2 = () => {
                   </div>
                 )}
 
-                {question.sample_output && (
+                {question.question_type === 'coding' && question.sample_output && (
                   <div className="mb-4">
                     <p className="font-semibold mb-2 text-gray-700">
                       Expected Output:
@@ -239,14 +288,16 @@ const Round2 = () => {
                   </div>
                 )}
 
-                <div className="mt-6">
-                  <label className="block font-semibold mb-3 text-lg">
-                    Your Solution (Python):
-                  </label>
-                  <textarea
-                    rows="15"
-                    className="w-full p-4 border-2 border-gray-300 rounded font-mono text-sm bg-gray-50 focus:border-primary-500 focus:outline-none"
-                    placeholder="# Write your Python code here...
+                {/* Code Editor for Coding Questions */}
+                {question.question_type === 'coding' && (
+                  <div className="mt-6">
+                    <label className="block font-semibold mb-3 text-lg">
+                      Your Solution (Python):
+                    </label>
+                    <textarea
+                      rows="15"
+                      className="w-full p-4 border-2 border-gray-300 rounded font-mono text-sm bg-gray-50 focus:border-primary-500 focus:outline-none"
+                      placeholder="# Write your Python code here...
 
 def solution():
     # Your code here
@@ -254,13 +305,14 @@ def solution():
 
 # Read input and call your solution
 "
-                    value={answers[question.id] || ""}
-                    onChange={(e) =>
-                      handleAnswerChange(question.id, e.target.value)
-                    }
-                    disabled={isSubmitted}
-                  />
-                </div>
+                      value={answers[question.id] || ""}
+                      onChange={(e) =>
+                        handleAnswerChange(question.id, e.target.value)
+                      }
+                      disabled={isSubmitted}
+                    />
+                  </div>
+                )}
 
                 <div className="mt-4 flex gap-4 items-center">
                   <button

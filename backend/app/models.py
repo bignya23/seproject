@@ -280,5 +280,5 @@ class Certificate(db.Model):
             'certificate_type': self.certificate_type,
             'certificate_number': self.certificate_number,
             'file_path': self.file_path,
-            'generated_at': self.generated_at.isoformat()
+            'generated_at': self.generated_at.isoformat() if self.generated_at else None
         }

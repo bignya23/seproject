@@ -164,6 +164,30 @@ def add_round1_questions():
                 "option_d": "All leaves are at the same level",
                 "correct_option": "b"
             },
+            {
+                "type": "mcq",
+                "title": "Big-O Notation",
+                "description": "Which Big-O complexity represents the fastest algorithm for large inputs?",
+                "difficulty": "easy",
+                "points": 5,
+                "option_a": "O(n²)",
+                "option_b": "O(n log n)",
+                "option_c": "O(log n)",
+                "option_d": "O(2^n)",
+                "correct_option": "c"
+            },
+            {
+                "type": "mcq",
+                "title": "Recursion",
+                "description": "What is the base case in a recursive function?",
+                "difficulty": "easy",
+                "points": 5,
+                "option_a": "The first function call",
+                "option_b": "The condition that stops the recursion",
+                "option_c": "The most complex case",
+                "option_d": "The return statement",
+                "correct_option": "b"
+            },
         ]
         
         # Add MCQ questions
@@ -365,6 +389,7 @@ Output: INVALID""",
         print(f"{'='*60}")
         print(f"  - {len(round1_questions)} MCQ questions")
         print(f"  - {len(coding_questions)} Coding questions")
+        print(f"  - Total: {total_questions} questions")
         print(f"{'='*60}")
 
 if __name__ == "__main__":
