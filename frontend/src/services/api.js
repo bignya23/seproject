@@ -100,6 +100,10 @@ export const adminAPI = {
   getAllTeams: () => api.get("/admin/teams"),
   verifyPayment: (teamId, status) =>
     api.put(`/admin/teams/${teamId}/verify-payment`, { status }),
+  approveTeamForRound: (teamId, roundNumber) =>
+    api.put(`/admin/teams/${teamId}/approve-round/${roundNumber}`),
+  rejectTeamForRound: (teamId, roundNumber) =>
+    api.put(`/admin/teams/${teamId}/reject-round/${roundNumber}`),
 
   // Questions
   getAllQuestions: (round) =>

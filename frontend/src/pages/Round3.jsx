@@ -1,8 +1,18 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const Round3 = () => {
   const { user, team } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    // Check if user is qualified for Round 3
+    if (team && !team.round2_qualified) {
+      alert("You must qualify Round 2 first!");
+      navigate("/dashboard");
+    }
+  }, [team, navigate]);
 
   return (
     <div className="container mx-auto px-4 py-8">

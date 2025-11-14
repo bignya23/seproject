@@ -21,7 +21,6 @@ import Certificates from "./pages/Certificates";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminQuestions from "./pages/admin/AdminQuestions";
 import AdminTeams from "./pages/admin/AdminTeams";
-import AdminSubmissions from "./pages/admin/AdminSubmissions";
 import AdminCertificates from "./pages/admin/AdminCertificates";
 
 // Layout
@@ -181,16 +180,6 @@ function App() {
               <ProtectedRoute adminOnly>
                 <AdminLayout>
                   <AdminTeams />
-                </AdminLayout>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/submissions"
-            element={
-              <ProtectedRoute adminOnly>
-                <AdminLayout>
-                  <AdminSubmissions />
                 </AdminLayout>
               </ProtectedRoute>
             }

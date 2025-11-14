@@ -71,6 +71,18 @@ export const AuthProvider = ({ children }) => {
     setTeam(newTeam);
   };
 
+  const refreshUser = async () => {
+    try {
+      const response = await authAPI.getCurrentUser();
+      setUser(response.data.user);
+      setTeam(response.data.team);
+      return response.data;
+    } catch (error) {
+      console.error("Failed to refresh user data:", error);
+      throw error;
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -81,6 +93,7 @@ export const AuthProvider = ({ children }) => {
         register,
         logout,
         updateTeam,
+        refreshUser,
         isAuthenticated: !!user,
         isAdmin: user?.role === "admin",
       }}

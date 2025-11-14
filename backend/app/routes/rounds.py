@@ -140,15 +140,90 @@ def submit_answer(round_number):
         
         db.session.commit()
         
-        # Return success message
+        # Auto-calculate results if all questions are answered
+        auto_calculate_team_result(team.id, round_number)
+        
+        # Return success message with current score
         return jsonify({
             'message': 'Answer submitted successfully',
-            'submission': submission.to_dict()
+            'submission': submission.to_dict(),
+            'auto_evaluated': True
         }), 201
         
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
+
+def auto_calculate_team_result(team_id, round_number):
+    """Automatically calculate and update result for a team after submission"""
+    try:
+        team = Team.query.get(team_id)
+        if not team:
+            return
+        
+        # Get all questions for this round
+        total_questions = Question.query.filter_by(
+            round_number=round_number,
+            is_active=True
+        ).count()
+        
+        # Get team's submissions for this round
+        submissions_count = Submission.query.filter_by(
+            team_id=team_id,
+            round_number=round_number
+        ).count()
+        
+        # Calculate total score
+        total_score = db.session.query(func.sum(Submission.score)).filter(
+            Submission.team_id == team_id,
+            Submission.round_number == round_number
+        ).scalar() or 0
+        
+        # Get max possible score
+        max_score = db.session.query(func.sum(Question.points)).filter(
+            Question.round_number == round_number,
+            Question.is_active == True
+        ).scalar() or 1
+        
+        percentage = (total_score / max_score) * 100 if max_score > 0 else 0
+        
+        # Check qualification (50% threshold)
+        qualified = percentage >= 50
+        
+        # Update or create result
+        result = Result.query.filter_by(
+            team_id=team_id,
+            round_number=round_number
+        ).first()
+        
+        if not result:
+            result = Result(team_id=team_id, round_number=round_number)
+            db.session.add(result)
+        
+        result.total_score = int(total_score)
+        result.max_score = int(max_score)
+        result.percentage = round(percentage, 2)
+        result.qualified = qualified
+        
+        # Only mark as completed and assign rank if all questions are answered
+        if submissions_count >= total_questions:
+            result.completed_at = datetime.utcnow()
+            
+            # DO NOT auto-qualify teams - Admin must approve
+            # Qualification flags will be set by admin approval
+            
+            # Assign rank based on current standings
+            better_results = Result.query.filter(
+                Result.round_number == round_number,
+                Result.percentage > percentage
+            ).count()
+            result.rank = better_results + 1
+        
+        db.session.commit()
+        
+    except Exception as e:
+        db.session.rollback()
+        print(f"Error in auto_calculate_team_result: {str(e)}")
 
 @bp.route('/<int:round_number>/submissions', methods=['GET'])
 @jwt_required()

@@ -151,3 +151,70 @@ def admin_generate_certificates():
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
+
+def auto_generate_certificate(team_id, round_number):
+    """Automatically generate certificate for qualified team"""
+    try:
+        team = Team.query.get(team_id)
+        if not team:
+            return
+        
+        # Determine certificate type based on round
+        if round_number == 1:
+            certificate_type = 'participation'
+        elif round_number == 2:
+            certificate_type = 'appreciation'
+        else:
+            certificate_type = 'outstanding'
+        
+        # Generate for leader
+        cert_number = f"HACK2026-R{round_number}-{certificate_type.upper()}-{team.id}-{team.leader_id}"
+        existing = Certificate.query.filter_by(certificate_number=cert_number).first()
+        
+        if not existing:
+            cert_path = generate_certificate(
+                team.leader.full_name,
+                team.team_name,
+                certificate_type,
+                cert_number,
+                round_number=round_number
+            )
+            
+            certificate = Certificate(
+                team_id=team.id,
+                user_id=team.leader_id,
+                certificate_type=certificate_type,
+                certificate_number=cert_number,
+                file_path=cert_path
+            )
+            db.session.add(certificate)
+        
+        # Generate for members
+        for member in team.members:
+            cert_number = f"HACK2026-R{round_number}-{certificate_type.upper()}-{team.id}-{member.user_id}"
+            existing = Certificate.query.filter_by(certificate_number=cert_number).first()
+            
+            if not existing:
+                cert_path = generate_certificate(
+                    member.user.full_name,
+                    team.team_name,
+                    certificate_type,
+                    cert_number,
+                    round_number=round_number
+                )
+                
+                certificate = Certificate(
+                    team_id=team.id,
+                    user_id=member.user_id,
+                    certificate_type=certificate_type,
+                    certificate_number=cert_number,
+                    file_path=cert_path
+                )
+                db.session.add(certificate)
+        
+        db.session.commit()
+        print(f"Auto-generated certificates for team {team.team_name} - Round {round_number}")
+        
+    except Exception as e:
+        db.session.rollback()
+        print(f"Error in auto_generate_certificate: {str(e)}")

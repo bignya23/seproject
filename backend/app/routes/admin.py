@@ -344,3 +344,78 @@ def get_round_results_admin(round_number):
         
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
+@bp.route('/teams/<int:team_id>/approve-round/<int:round_number>', methods=['PUT'])
+@admin_required()
+def approve_team_for_round(team_id, round_number):
+    """Approve team to proceed to next round"""
+    try:
+        team = Team.query.get(team_id)
+        if not team:
+            return jsonify({'error': 'Team not found'}), 404
+        
+        # Check if team has completed the round
+        result = Result.query.filter_by(
+            team_id=team_id,
+            round_number=round_number
+        ).first()
+        
+        if not result or not result.completed_at:
+            return jsonify({'error': f'Team has not completed Round {round_number}'}), 400
+        
+        # Approve team for next round
+        if round_number == 1:
+            team.round1_qualified = True
+            # Generate certificate for Round 1
+            from app.routes.certificates import auto_generate_certificate
+            auto_generate_certificate(team_id, round_number)
+            message = f'Team approved for Round 2'
+        elif round_number == 2:
+            team.round2_qualified = True
+            # Generate certificate for Round 2
+            from app.routes.certificates import auto_generate_certificate
+            auto_generate_certificate(team_id, round_number)
+            message = f'Team approved for Round 3 (Offline Hackathon)'
+        else:
+            return jsonify({'error': 'Invalid round number'}), 400
+        
+        db.session.commit()
+        
+        return jsonify({
+            'message': message,
+            'team': team.to_dict()
+        }), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+@bp.route('/teams/<int:team_id>/reject-round/<int:round_number>', methods=['PUT'])
+@admin_required()
+def reject_team_for_round(team_id, round_number):
+    """Reject team from proceeding to next round"""
+    try:
+        team = Team.query.get(team_id)
+        if not team:
+            return jsonify({'error': 'Team not found'}), 404
+        
+        # Reject team for next round
+        if round_number == 1:
+            team.round1_qualified = False
+            message = f'Team rejected for Round 2'
+        elif round_number == 2:
+            team.round2_qualified = False
+            message = f'Team rejected for Round 3'
+        else:
+            return jsonify({'error': 'Invalid round number'}), 400
+        
+        db.session.commit()
+        
+        return jsonify({
+            'message': message,
+            'team': team.to_dict()
+        }), 200
+        
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500

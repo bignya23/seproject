@@ -7,7 +7,7 @@ from reportlab.platypus import Paragraph
 from datetime import datetime
 import os
 
-def generate_certificate(participant_name, team_name, certificate_type, certificate_number):
+def generate_certificate(participant_name, team_name, certificate_type, certificate_number, round_number=None):
     """Generate a certificate PDF"""
     
     # Create certificates directory if it doesn't exist
@@ -74,11 +74,20 @@ def generate_certificate(participant_name, team_name, certificate_type, certific
     c.setFont("Helvetica", 13)
     
     if certificate_type == 'participation':
-        description = "has participated in the National-Level Coding Competition"
+        if round_number:
+            description = f"has successfully completed Round {round_number} of the National-Level Coding Competition"
+        else:
+            description = "has participated in the National-Level Coding Competition"
     elif certificate_type == 'appreciation':
-        description = "has demonstrated exceptional skills and secured 50%+ marks in the"
+        if round_number:
+            description = f"has demonstrated exceptional skills and qualified Round {round_number} in the"
+        else:
+            description = "has demonstrated exceptional skills and secured 50%+ marks in the"
     elif certificate_type == 'outstanding':
-        description = "has demonstrated outstanding performance and secured 80%+ marks in the"
+        if round_number:
+            description = f"has demonstrated outstanding performance and secured 80%+ marks in Round {round_number} of the"
+        else:
+            description = "has demonstrated outstanding performance and secured 80%+ marks in the"
     elif certificate_type == 'winner':
         description = "has successfully completed and emerged as a winner in the"
     else:

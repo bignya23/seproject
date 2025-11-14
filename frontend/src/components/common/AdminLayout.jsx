@@ -16,7 +16,6 @@ const AdminLayout = ({ children }) => {
     { path: "/admin", label: "Dashboard", icon: "📊" },
     { path: "/admin/teams", label: "Teams", icon: "👥" },
     { path: "/admin/questions", label: "Questions", icon: "❓" },
-    { path: "/admin/submissions", label: "Submissions", icon: "📝" },
     { path: "/admin/certificates", label: "Certificates", icon: "🏆" },
   ];
 
