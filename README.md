@@ -362,22 +362,15 @@ vercel --prod
 
 This project is developed by:
 
-- Team Leader: [Name]
-- Member 2: [Name]
-- Member 3: [Name]
-- Member 4: [Name]
-- Member 5: [Name]
+- Team Leader: Sanjogita Bhagowati
+- Member 2: Bignya Protim Gogoi
+- Member 3: Bornil Gogoi
+- Member 4: Agniv Kashyap
+- Member 5: Kunal Rajesh Sangalge
 
 **Course:** CS 304 - Software Engineering
 **Institution:** NIT Silchar
 **Academic Year:** 2025-2026
-
-## 📞 Contact Information
-
-For queries regarding the competition:
-
-- **Email:** hackathon2026@nits.ac.in
-- **Coordinators:** CR, Sec A & B, B.Tech (CSE), 3rd year, NIT Silchar
 
 ## 📅 Important Dates
 
@@ -385,10 +378,6 @@ For queries regarding the competition:
 - **Round 1:** January 2026 (Second Week)
 - **Round 2:** February 2026 (First Week)
 - **Round 3:** February 2026 (Last Week)
-
-## 📄 License
-
-This project is developed as part of CS 304 Software Engineering course assignment.
 
 ## 🙏 Acknowledgments
 
@@ -398,5 +387,3 @@ This project is developed as part of CS 304 Software Engineering course assignme
 - All participants and contributors
 
 ---
-
-**Note:** This is an educational project developed for CS 304 Assignment. For production use, additional security measures and testing are recommended.
